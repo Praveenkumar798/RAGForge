@@ -6,3 +6,4 @@ sentence-transformers>=3,<6
 openai>=1.50,<3
 numpy>=1.26,<3
 pytest>=8,<10
+chromadb>=1,<2
