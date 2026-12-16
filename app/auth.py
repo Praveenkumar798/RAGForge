@@ -1,17 +1,36 @@
 import os
 import sqlite3
+from threading import Lock
+from time import monotonic
+from collections import OrderedDict
 from pathlib import Path
 from uuid import uuid4
 from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/auth")
 passwords = PasswordHash.recommended()
 bearer = HTTPBearer(auto_error=False)
+
+attempts = OrderedDict()
+attempt_lock = Lock()
+
+def throttle(request: Request):
+    key = request.client.host if request.client else "unknown"
+    now = monotonic()
+    with attempt_lock:
+        while attempts and next(iter(attempts.values()))[0] <= now - 60:
+            attempts.popitem(last=False)
+        start, count = attempts.get(key, (now, 0))
+        if count >= 10:
+            raise HTTPException(429, "Too many authentication attempts", headers={"Retry-After":"60"})
+        if key not in attempts and len(attempts) >= 10000:
+            raise HTTPException(429, "Authentication temporarily busy")
+        attempts[key] = (start, count+1)
 
 def secret():
     value = os.getenv("RAGFORGE_JWT_SECRET", "")
@@ -34,7 +53,7 @@ def issue(uid):
     return {"access_token": jwt.encode({"sub": uid, "exp": datetime.now(timezone.utc)+timedelta(hours=1)}, secret(), algorithm="HS256"), "token_type": "bearer"}
 
 @router.post("/register", status_code=201)
-def register(body: Credentials):
+def register(body: Credentials, _: None = Depends(throttle)):
     secret()
     uid = uuid4().hex
     conn = db()
@@ -48,7 +67,7 @@ def register(body: Credentials):
     return issue(uid)
 
 @router.post("/login")
-def login(body: Credentials):
+def login(body: Credentials, _: None = Depends(throttle)):
     secret()
     conn = db()
     try:
