@@ -43,3 +43,6 @@ Open http://127.0.0.1:5173. Vite proxies API requests to the local backend. The 
 
 ## Authentication
 Set a strong stable `RAGFORGE_JWT_SECRET` (at least 32 characters) before starting FastAPI. In PowerShell: `$env:RAGFORGE_JWT_SECRET = (python -c "import secrets; print(secrets.token_hex(32))")`. Keep the secret private and reuse it across restarts if existing sessions should remain valid. Register in the React dashboard with a password of at least 12 characters. Each account has a separate ChromaDB collection. The old shared collection is not accessible through the new API; re-upload documents into your account. JWTs expire after one hour and are kept in browser memory. Use the React dashboard; the legacy HTML page does not support authentication. Public deployment is not yet supported.
+
+## Security checks
+`python -m pytest -q` exercises authentication, expired tokens, upload validation and private collection isolation with a fake embedding model and temporary databases. Authentication has a local in-process IP limit of 10 attempts per minute; production needs shared rate limiting, trusted proxy configuration, HTTPS, upload limits at the edge and resource quotas. These tests are not a security audit.
