@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install numpy pytest
+      - run: pip install fastapi httpx python-multipart pypdf chromadb 'pwdlib[argon2]' PyJWT numpy pytest
       - run: python -m compileall app
       - run: python -m pytest -q
 
