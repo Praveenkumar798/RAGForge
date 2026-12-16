@@ -1,6 +1,21 @@
-# RAGForge
+# RAGForge — Document Intelligence Studio
 
-A Python/FastAPI document intelligence portfolio project. Upload PDF or TXT documents, retrieve relevant passages using local sentence embeddings, and optionally generate grounded answers with OpenAI.
+[![CI](https://github.com/Praveenkumar798/RAGForge/actions/workflows/ci.yml/badge.svg)](https://github.com/Praveenkumar798/RAGForge/actions)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![React](https://img.shields.io/badge/React-19-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-green)
+
+An authenticated retrieval-augmented generation (RAG) application for PDF and TXT documents, built with FastAPI, React, ChromaDB, Sentence Transformers and LangChain.
+
+## Engineering highlights
+- Persistent semantic retrieval with per-user vector collections.
+- JWT sessions and Argon2 password hashing.
+- Optional OpenAI generation with source evidence and citation-ID validation.
+- Retrieval evaluation utilities for precision, recall and reciprocal rank.
+- Multi-stage Docker packaging and automated backend/frontend CI.
+- Verified CI baseline: 13 tests passed and React production build succeeded ([run](https://github.com/Praveenkumar798/RAGForge/actions/runs/49813218792)).
+
+**Status:** Local portfolio prototype; public cloud deployment and real-model end-to-end validation remain pending.
 
 ## Architecture
 ```mermaid
