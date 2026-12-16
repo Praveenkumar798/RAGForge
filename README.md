@@ -46,3 +46,6 @@ Set a strong stable `RAGFORGE_JWT_SECRET` (at least 32 characters) before starti
 
 ## Security checks
 `python -m pytest -q` exercises authentication, expired tokens, upload validation and private collection isolation with a fake embedding model and temporary databases. Authentication has a local in-process IP limit of 10 attempts per minute; production needs shared rate limiting, trusted proxy configuration, HTTPS, upload limits at the edge and resource quotas. These tests are not a security audit.
+
+## Container deployment
+Copy `.env.example` to `.env`, set a random JWT secret, then run `docker compose up --build`. Open http://localhost:8000. The multi-stage image builds React and serves it from FastAPI, runs as a non-root user and persists users, embeddings and model cache in a named volume. The first startup may download the embedding model. Do not run `docker compose down -v` unless you intend to delete stored data. Compose binds to localhost only. For cloud staging use one instance with a writable persistent disk at `/app/data` owned by UID 10001, HTTPS and secret injection. Public exposure still requires edge upload limits, shared abuse controls, quotas and security verification. Docker build and cloud deployment are not yet verified.
