@@ -1,5 +1,6 @@
 import io
 import os
+from contextlib import asynccontextmanager
 from threading import RLock
 from functools import lru_cache
 from fastapi import FastAPI, UploadFile, HTTPException, Depends
@@ -10,7 +11,14 @@ from .retrieval import chunk_text
 from uuid import uuid4
 
 from .auth import router, current_user
-app = FastAPI(title="RAGForge")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    vector_client()
+    model()
+    yield
+
+app = FastAPI(title="RAGForge", lifespan=lifespan)
 app.include_router(router)
 
 lock = RLock()
@@ -27,7 +35,10 @@ def collection(uid):
 @lru_cache(maxsize=1)
 def model():
     from sentence_transformers import SentenceTransformer
-    return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+    try:
+        return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2", local_files_only=True)
+    except OSError:
+        return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
