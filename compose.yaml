@@ -1,0 +1,13 @@
+services:
+  ragforge:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      RAGFORGE_JWT_SECRET: ${RAGFORGE_JWT_SECRET:?Set a strong JWT secret}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ragforge-data:/app/data
+    restart: unless-stopped
+volumes:
+  ragforge-data:
