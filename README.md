@@ -28,3 +28,6 @@ Single-user local prototype. The index persists locally in `data/chroma` (overri
 
 ## Author
 [Praveen Kumar](https://github.com/Praveenkumar798)
+
+## Generation and evaluation
+LangChain LCEL composes the prompt, OpenAI model and string parser. The `/ask` response includes citation-ID validation for generated answers. `app/evaluation.py` also provides precision, recall and reciprocal rank for labeled retrieval experiments. Run `python -m pytest -q` for unit tests. Citation validation checks references, not factual entailment or hallucination; a labeled evaluation dataset is still needed.
