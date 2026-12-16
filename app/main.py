@@ -2,22 +2,27 @@ import io
 import os
 from threading import RLock
 from functools import lru_cache
-from fastapi import FastAPI, UploadFile, HTTPException
+from fastapi import FastAPI, UploadFile, HTTPException, Depends
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from .retrieval import chunk_text
 from uuid import uuid4
 
+from .auth import router, current_user
 app = FastAPI(title="RAGForge")
+app.include_router(router)
 
 lock = RLock()
 
 @lru_cache(maxsize=1)
-def collection():
+def vector_client():
     import chromadb
     client = chromadb.PersistentClient(path=os.getenv("RAGFORGE_DATA_DIR", "data/chroma"))
-    return client.get_or_create_collection("ragforge_minilm_v1", metadata={"hnsw:space": "cosine"})
+    return client
+
+def collection(uid):
+    return vector_client().get_or_create_collection("user_"+uid, metadata={"hnsw:space": "cosine"})
 
 @lru_cache(maxsize=1)
 def model():
@@ -33,7 +38,7 @@ def health():
     return {"status": "ok"}
 
 @app.post("/documents")
-def upload(file: UploadFile):
+def upload(file: UploadFile, uid: str = Depends(current_user)):
     data = file.file.read(5 * 1024 * 1024 + 1)
     if len(data) > 5 * 1024 * 1024:
         raise HTTPException(413, "Maximum upload is 5 MB")
@@ -58,7 +63,7 @@ def upload(file: UploadFile):
     if len(items) > 1000:
         raise HTTPException(413, "Too many passages")
     with lock:
-        db = collection()
+        db = collection(uid)
         if db.count() + len(items) > 2000:
             raise HTTPException(409, "Index full; clear the local index before adding more documents")
         embeddings = model().encode([r["text"] for r in items], normalize_embeddings=True)
@@ -69,9 +74,9 @@ def upload(file: UploadFile):
     return {"source": name, "chunks": len(items)}
 
 @app.post("/ask")
-def ask(body: Question):
+def ask(body: Question, uid: str = Depends(current_user)):
     with lock:
-        db = collection()
+        db = collection(uid)
         if not db.count():
             raise HTTPException(409, "Upload a document first")
         q = model().encode(body.question, normalize_embeddings=True)
