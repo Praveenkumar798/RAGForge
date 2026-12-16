@@ -24,7 +24,7 @@ Open http://localhost:8000/docs for the API or http://localhost:8000 for the bro
 Set `OPENAI_API_KEY` in your environment to enable answer generation. Without a key, the API returns retrieved passages. The embedding model downloads on first use.
 
 ## Scope
-Single-user local prototype. The index persists locally in `data/chroma` (override with `RAGFORGE_DATA_DIR`). Stop the server before deleting this directory to reset the index. Documents indexed by the old in-memory version must be uploaded again. For Docker persistence, mount a volume at `/app/data`. Do not expose publicly without authentication, tenant isolation and stronger upload controls. Retrieved documents are untrusted; citations are evidence references, not a guarantee of answer correctness.
+Local authenticated prototype. The index persists locally in `data/chroma` (override with `RAGFORGE_DATA_DIR`). Stop the server before deleting this directory to reset the index. Documents indexed by the old in-memory version must be uploaded again. For Docker persistence, mount a volume at `/app/data`. Do not expose publicly before rate limiting, TLS, security testing and stronger upload controls are implemented. Retrieved documents are untrusted; citations are evidence references, not a guarantee of answer correctness.
 
 ## Author
 [Praveen Kumar](https://github.com/Praveenkumar798)
@@ -40,3 +40,6 @@ npm install
 npm run dev
 ```
 Open http://127.0.0.1:5173. Vite proxies API requests to the local backend. The dashboard includes session upload history, question history, selectable evidence and citation checks. Run `npm run build` to verify the frontend. The production bundle requires a reverse proxy or static hosting configuration that routes API requests to FastAPI.
+
+## Authentication
+Set a strong stable `RAGFORGE_JWT_SECRET` (at least 32 characters) before starting FastAPI. In PowerShell: `$env:RAGFORGE_JWT_SECRET = (python -c "import secrets; print(secrets.token_hex(32))")`. Keep the secret private and reuse it across restarts if existing sessions should remain valid. Register in the React dashboard with a password of at least 12 characters. Each account has a separate ChromaDB collection. The old shared collection is not accessible through the new API; re-upload documents into your account. JWTs expire after one hour and are kept in browser memory. Use the React dashboard; the legacy HTML page does not support authentication. Public deployment is not yet supported.
