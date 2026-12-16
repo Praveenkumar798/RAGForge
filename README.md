@@ -31,3 +31,12 @@ Single-user local prototype. The index persists locally in `data/chroma` (overri
 
 ## Generation and evaluation
 LangChain LCEL composes the prompt, OpenAI model and string parser. The `/ask` response includes citation-ID validation for generated answers. `app/evaluation.py` also provides precision, recall and reciprocal rank for labeled retrieval experiments. Run `python -m pytest -q` for unit tests. Citation validation checks references, not factual entailment or hallucination; a labeled evaluation dataset is still needed.
+
+## React dashboard
+Start the FastAPI server on port 8000, then in a second terminal run:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://127.0.0.1:5173. Vite proxies API requests to the local backend. The dashboard includes session upload history, question history, selectable evidence and citation checks. Run `npm run build` to verify the frontend. The production bundle requires a reverse proxy or static hosting configuration that routes API requests to FastAPI.
