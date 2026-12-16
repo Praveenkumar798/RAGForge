@@ -6,12 +6,18 @@ from fastapi import FastAPI, UploadFile, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
-from .retrieval import chunk_text, rank
+from .retrieval import chunk_text
+from uuid import uuid4
 
 app = FastAPI(title="RAGForge")
-records = []
-vectors = []
+
 lock = RLock()
+
+@lru_cache(maxsize=1)
+def collection():
+    import chromadb
+    client = chromadb.PersistentClient(path=os.getenv("RAGFORGE_DATA_DIR", "data/chroma"))
+    return client.get_or_create_collection("ragforge_minilm_v1", metadata={"hnsw:space": "cosine"})
 
 @lru_cache(maxsize=1)
 def model():
@@ -52,20 +58,26 @@ def upload(file: UploadFile):
     if len(items) > 1000:
         raise HTTPException(413, "Too many passages")
     with lock:
-        if len(records) + len(items) > 2000:
-            raise HTTPException(409, "Index full; restart local server")
+        db = collection()
+        if db.count() + len(items) > 2000:
+            raise HTTPException(409, "Index full; clear the local index before adding more documents")
         embeddings = model().encode([r["text"] for r in items], normalize_embeddings=True)
-        records.extend(items)
-        vectors.extend(embeddings)
+        db.add(ids=[str(uuid4()) for _ in items],
+               embeddings=embeddings.tolist(),
+               documents=[r["text"] for r in items],
+               metadatas=[{"source": r["source"], "page": r["page"]} for r in items])
     return {"source": name, "chunks": len(items)}
 
 @app.post("/ask")
 def ask(body: Question):
     with lock:
-        if not records:
+        db = collection()
+        if not db.count():
             raise HTTPException(409, "Upload a document first")
         q = model().encode(body.question, normalize_embeddings=True)
-        hits = [{**records[i], "citation": j+1, "score": s} for j,(i,s) in enumerate(rank(q,vectors,body.k))]
+        result = db.query(query_embeddings=[q.tolist()], n_results=min(body.k, db.count()), include=["documents", "metadatas", "distances"])
+        hits = [{**meta, "text": doc, "citation": j+1, "score": 1-float(distance)}
+                for j,(meta,doc,distance) in enumerate(zip(result["metadatas"][0], result["documents"][0], result["distances"][0]))]
     answer = None
     if os.getenv("OPENAI_API_KEY"):
         from openai import OpenAI
