@@ -7,7 +7,7 @@ A Python/FastAPI document intelligence portfolio project. Upload PDF or TXT docu
 flowchart LR
  A[Document upload] --> B[Extract and chunk]
  B --> C[Sentence embeddings]
- C --> D[In-memory vector index]
+ C --> D[Persistent ChromaDB index]
  Q[Question] --> D
  D --> E[Ranked passages and citations]
  E --> F[Optional LLM answer]
@@ -24,7 +24,7 @@ Open http://localhost:8000/docs for the API or http://localhost:8000 for the bro
 Set `OPENAI_API_KEY` in your environment to enable answer generation. Without a key, the API returns retrieved passages. The embedding model downloads on first use.
 
 ## Scope
-Single-user local prototype. The index is in memory and resets on restart. Do not expose publicly without authentication, tenant isolation, persistent storage and upload controls. Retrieved documents are untrusted; citations are evidence references, not a guarantee of answer correctness.
+Single-user local prototype. The index persists locally in `data/chroma` (override with `RAGFORGE_DATA_DIR`). Stop the server before deleting this directory to reset the index. Documents indexed by the old in-memory version must be uploaded again. For Docker persistence, mount a volume at `/app/data`. Do not expose publicly without authentication, tenant isolation and stronger upload controls. Retrieved documents are untrusted; citations are evidence references, not a guarantee of answer correctness.
 
 ## Author
 [Praveen Kumar](https://github.com/Praveenkumar798)
