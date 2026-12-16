@@ -5,6 +5,8 @@ from threading import RLock
 from functools import lru_cache
 from fastapi import FastAPI, UploadFile, HTTPException, Depends
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from .retrieval import chunk_text
@@ -105,7 +107,10 @@ def ask(body: Question, uid: str = Depends(current_user)):
     return {"answer": answer, "mode": "generated" if answer else "retrieval", "sources": hits,
             "evaluation": citation_report(answer, hits) if answer else None}
 
-@app.get("/", response_class=HTMLResponse)
-def home():
-    from pathlib import Path
-    return Path(__file__).with_name("index.html").read_text(encoding="utf-8")
+dist = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if dist.is_dir():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="dashboard")
+else:
+    @app.get("/", response_class=HTMLResponse)
+    def home():
+        return "<h1>RAGForge API</h1><p>Start the React frontend on port 5173 or build it for production.</p>"
