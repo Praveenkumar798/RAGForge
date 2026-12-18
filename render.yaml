@@ -17,8 +17,6 @@ services:
         value: /app/data/users.sqlite3
       - key: HF_HOME
         value: /app/data/hf
-      - key: OPENAI_API_KEY
-        sync: false
     disk:
       name: ragforge-data
       mountPath: /app/data
