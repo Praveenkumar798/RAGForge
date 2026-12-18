@@ -64,3 +64,12 @@ Set a strong stable `RAGFORGE_JWT_SECRET` (at least 32 characters) before starti
 
 ## Container deployment
 Copy `.env.example` to `.env`, set a random JWT secret, then run `docker compose up --build`. Open http://localhost:8000. The multi-stage image builds React and serves it from FastAPI, runs as a non-root user and persists users, embeddings and model cache in a named volume. The first startup may download the embedding model. Do not run `docker compose down -v` unless you intend to delete stored data. Compose binds to localhost only. For cloud staging use one instance with a writable persistent disk at `/app/data` owned by UID 10001, HTTPS and secret injection. Public exposure still requires edge upload limits, shared abuse controls, quotas and security verification. Docker build and cloud deployment are not yet verified.
+
+## Render deployment (account action required)
+
+1. Sign in to [Render Dashboard](https://dashboard.render.com/) and create a **New Blueprint** from `Praveenkumar798/RAGForge` (the root `render.yaml` is supplied).
+2. **Review paid plan and persistent disk pricing before approving**. The blueprint uses a Starter Docker web service and a 1 GB persistent disk; Render does not provide persistent disks on free services.
+3. Render generates `RAGFORGE_JWT_SECRET` automatically, deploys the Docker container, and checks `/health`. Configure `OPENAI_API_KEY` separately in the service's Environment settings only if you want generated answers.
+4. After deployment, confirm the dashboard loads, registration/login work, and a new TXT upload stays private between accounts. Check the service logs for errors and storage permissions.
+
+**Important:** This is a demonstration blueprint, **not a security-audited production service**. Open registration and potentially expensive inference/upload requests require additional safeguards (account approval/invite codes, shared rate limiting, request throttling, resource limits, abuse monitoring). Do not expose sensitive personal documents or advertise it as a secure public multi-tenant service yet. An actual Render deployment has not been created or verified by this repository change.
