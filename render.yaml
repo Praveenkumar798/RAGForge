@@ -1,0 +1,25 @@
+# Requires a paid Render web service because SQLite and ChromaDB need a persistent disk.
+# Review costs and security before pressing Deploy Blueprint.
+services:
+  - type: web
+    name: ragforge-studio
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: RAGFORGE_JWT_SECRET
+        generateValue: true
+      - key: RAGFORGE_DATA_DIR
+        value: /app/data/chroma
+      - key: RAGFORGE_AUTH_DB
+        value: /app/data/users.sqlite3
+      - key: HF_HOME
+        value: /app/data/hf
+      - key: OPENAI_API_KEY
+        sync: false
+    disk:
+      name: ragforge-data
+      mountPath: /app/data
+      sizeGB: 1
