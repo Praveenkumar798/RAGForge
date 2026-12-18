@@ -73,3 +73,9 @@ Copy `.env.example` to `.env`, set a random JWT secret, then run `docker compose
 4. After deployment, confirm the dashboard loads, registration/login work, and a new TXT upload stays private between accounts. Check the service logs for errors and storage permissions.
 
 **Important:** This is a demonstration blueprint, **not a security-audited production service**. Open registration and potentially expensive inference/upload requests require additional safeguards (account approval/invite codes, shared rate limiting, request throttling, resource limits, abuse monitoring). Do not expose sensitive personal documents or advertise it as a secure public multi-tenant service yet. An actual Render deployment has not been created or verified by this repository change.
+
+## Free interactive browser demo (GitHub Pages)
+
+A standalone, zero-cost static demo lives in [docs/index.html](docs/index.html). It supports sample document text, local TXT upload and simple browser-only passage retrieval; it does **not** run the real FastAPI/ChromaDB/LangChain backend and does not generate AI answers. Users' text is not uploaded to a server by this demo.
+
+To publish, open repository **Settings → Pages → Build and deployment → Source → GitHub Actions**. Then the [Publish free RAGForge demo](../../actions/workflows/pages.yml) workflow can deploy the `docs` folder on changes. Once Pages reports success, the URL is `https://praveenkumar798.github.io/RAGForge/`. Do not present that link as live until deployment succeeds. GitHub Pages cannot execute Python server applications.
