@@ -85,3 +85,15 @@ To publish, open repository **Settings → Pages → Build and deployment → So
 Run `python benchmark_baseline.py` from the repository root to evaluate six labeled synthetic queries using lexical overlap. The script reports precision, recall and MRR. This is not a semantic embedding or LLM accuracy benchmark.
 
 [Interactive browser demo](https://praveenkumar798.github.io/RAGForge/) (deployment confirmed by the project owner; independent browser testing pending).
+
+### Measured synthetic baseline (2026-12-26)
+
+Executed a local Python reproduction of `benchmark_baseline.py` and `retrieval_metrics` from the repository. Six labeled queries, five documents, lexical overlap, maximum three results.
+
+| Metric | Macro average |
+|---|---:|
+| Precision (returned passages) | 0.833333 |
+| Recall | 1.0 |
+| Mean reciprocal rank | 1.0 |
+
+Per-query precision: 0.5, 1, 1, 1, 0.5, 1. All six queries had recall and reciprocal rank of 1. This tiny synthetic dataset is not representative of production traffic; no embedding model or LLM was executed. Reproduce with `python benchmark_baseline.py`.
