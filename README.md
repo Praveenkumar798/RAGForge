@@ -79,3 +79,9 @@ Copy `.env.example` to `.env`, set a random JWT secret, then run `docker compose
 A standalone, zero-cost static demo lives in [docs/index.html](docs/index.html). It supports sample document text, local TXT upload and simple browser-only passage retrieval; it does **not** run the real FastAPI/ChromaDB/LangChain backend and does not generate AI answers. Users' text is not uploaded to a server by this demo.
 
 To publish, open repository **Settings → Pages → Build and deployment → Source → GitHub Actions**. Then the [Publish free RAGForge demo](../../actions/workflows/pages.yml) workflow can deploy the `docs` folder on changes. Once Pages reports success, the URL is `https://praveenkumar798.github.io/RAGForge/`. Do not present that link as live until deployment succeeds. GitHub Pages cannot execute Python server applications.
+
+## Reproducible retrieval baseline
+
+Run `python benchmark_baseline.py` from the repository root to evaluate six labeled synthetic queries using lexical overlap. The script reports precision, recall and MRR. This is not a semantic embedding or LLM accuracy benchmark.
+
+[Interactive browser demo](https://praveenkumar798.github.io/RAGForge/) (deployment confirmed by the project owner; independent browser testing pending).
